@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Climat (Niveau 3e) — Éco-Défi & QR Code</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-100 min-h-screen text-slate-800">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- En-tête -->
+    <header class="bg-white/90 backdrop-blur rounded-2xl shadow-sm border border-emerald-100 p-6 mb-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
+          <span>Niveau 3e • SVT / Physique-Chimie / EMC</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+          Quiz Climat &amp; Biodiversité
+        </h1>
+        <p class="text-slate-600 mt-1 text-sm md:text-base">
+          Teste tes connaissances sur le dérèglement climatique et découvre un conseil concret après chaque question.
+        </p>
+      </div>
+
+      <!-- Carte QR Code -->
+      <div class="flex flex-col items-center bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 shrink-0">
+        <div id="qrcode" class="bg-white p-2 rounded-lg shadow-xs"></div>
+        <span class="text-[11px] font-semibold text-emerald-900 mt-2 text-center">
+          Scanner pour ouvrir / partager
+        </span>
+      </div>
+    </header>
+
+    <!-- Barre de progression et score -->
+    <div id="hud" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-bold text-slate-700" id="question-counter">Question 1 / 8</span>
+        <div class="w-40 sm:w-56 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Score :</span>
+        <span id="score-display" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-sm">0 pt</span>
+      </div>
+    </div>
+
+    <!-- Zone Question -->
+    <main id="quiz-card" class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 md:p-8">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="theme-badge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-100 text-sky-800"></span>
+        <span id="difficulty-badge" class="text-xs font-semibold text-slate-400"></span>
+      </div>
+
+      <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-900 mb-6 leading-snug"></h2>
+
+      <div id="options-container" class="space-y-3"></div>
+
+      <!-- Feedback + Conseil écologique -->
+      <div id="feedback-box" class="hidden mt-6 rounded-xl border p-5 transition-all">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="text-2xl leading-none mt-0.5"></div>
+          <div class="space-y-2 flex-1">
+            <p id="feedback-title" class="font-bold text-base"></p>
+            <p id="feedback-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+            <div class="mt-3 pt-3 border-t border-black/10 bg-white/70 rounded-lg p-3.5">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">
+                Conseil pour la planète &amp; la biodiversité
+              </p>
+              <p id="eco-tip" class="text-sm font-medium text-emerald-950 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons navigation -->
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition cursor-pointer">
+          Question suivante →
+        </button>
+      </div>
+    </main>
+
+    <!-- Écran de fin -->
+    <section id="result-card" class="hidden bg-white rounded-2xl shadow-md border border-emerald-100 p-8 text-center">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-2xl font-extrabold mb-4">
+        ★
+      </div>
+      <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">Quiz terminé !</h2>
+      <p id="final-score-text" class="text-lg font-bold text-emerald-700 mb-2"></p>
+      <p id="final-message" class="text-slate-600 max-w-xl mx-auto mb-6 text-sm md:text-base"></p>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 max-w-2xl mx-auto text-left mb-6">
+        <h3 class="font-bold text-emerald-900 mb-2 text-sm uppercase tracking-wider">
+          Récapitulatif des gestes clés à retenir
+        </h3>
+        <ul id="tips-summary" class="space-y-2 text-sm text-emerald-950 list-disc pl-5"></ul>
+      </div>
+
+      <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
+        Recommencer le quiz
+      </button>
+    </section>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        theme: "Effet de serre",
+        difficulty: "Fondamentaux",
+        question: "Quel gaz est aujourd'hui le principal responsable du réchauffement climatique récent d'origine humaine ?",
+        options: [
+          "Le dioxyde de carbone (CO₂)",
+          "Le diazote (N₂)",
+          "Le dioxygène (O₂)",
+          "L'argon (Ar)"
+        ],
+        correctIndex: 0,
+        explanation: "Le CO₂ émis notamment par la combustion des énergies fossiles (charbon, pétrole, gaz) s'accumule dans l'atmosphère et renforce l'effet de serre.",
+        tip: "Privilégie la marche, le vélo ou les transports en commun pour les trajets courts et moyens : limiter la voiture individuelle réduit directement tes émissions de CO₂."
+      },
+      {
+        theme: "Océans & Climats",
+        difficulty: "Mécanismes",
+        question: "Quelle est l'une des conséquences directes de l'absorption d'une grande partie du CO₂ excédentaire par les océans ?",
+        options: [
+          "La baisse du niveau moyen des mers",
+          "L'acidification de l'eau de mer",
+          "La disparition complète du sel marin",
+          "L'arrêt total des courants océaniques dès demain"
+        ],
+        correctIndex: 1,
+        explanation: "En se dissolvant dans l'eau de mer, le CO₂ forme de l'acide carbonique qui fait baisser le pH : l'océan s'acidifie, ce qui gêne la fabrication des coquilles et squelettes calcaires (coraux, huîtres, plancton).",
+        tip: "Réduis ta consommation de produits ultra-transformés et de plastiques à usage unique, et évite de jeter des déchets dans la nature : tout finit par rejoindre les bassins versants puis l'océan."
+      },
+      {
+        theme: "Ressources & Eau",
+        difficulty: "Cycle de l'eau",
+        question: "Comment le réchauffement climatique affecte-t-il le cycle de l'eau dans de nombreuses régions ?",
+        options: [
+          "Il supprime totalement les précipitations sur Terre",
+          "Il augmente l'évaporation et favorise des épisodes extrêmes (sécheresses et pluies intenses)",
+          "Il transforme toute l'eau douce en eau salée",
+          "Il empêche la formation des nuages"
+        ],
+        correctIndex: 1,
+        explanation: "Un air plus chaud peut contenir davantage d'humidité et accélère l'évaporation des sols et des plantes, ce qui accentue les sécheresses tout en rendant possibles des averses très fortes.",
+        tip: "Arrose les plantes le soir plutôt qu'en pleine chaleur, récupère l'eau de pluie si possible et ferme le robinet pendant le brossage des dents pour préserver la ressource en eau."
+      },
+      {
+        theme: "Biodiversité",
+        difficulty: "Écosystèmes",
+        question: "Pourquoi le réchauffement climatique rapide menace-t-il particulièrement la biodiversité ?",
+        options: [
+          "Parce que toutes les espèces deviennent carnivores",
+          "Parce que le rythme du changement est souvent trop rapide pour que les espèces s'adaptent ou migrent",
+          "Parce que les plantes n'ont plus besoin de lumière",
+          "Parce qu'il n'existe plus d'aires protégées"
+        ],
+        correctIndex: 1,
+        explanation: "L'adaptation génétique prend souvent plusieurs générations, et les déplacements vers des zones plus fraîches sont parfois bloqués par les routes, les villes ou les cultures.",
+        tip: "Laisse un coin de jardin ou de balcon sauvage (herbes hautes, abri à insectes, point d'eau peu profond) pour soutenir les pollinisateurs et la petite faune locale."
+      },
+      {
+        theme: "Énergie & Sobriété",
+        difficulty: "Transition énergétique",
+        question: "Quelle démarche combine le plus efficacement la baisse de notre impact énergétique au quotidien ?",
+        options: [
+          "La sobriété énergétique (réduire ses besoins) et l'efficacité énergétique",
+          "L'utilisation exclusive de chauffages d'appoint électriques",
+          "L'allumage permanent des écrans en veille",
+          "L'augmentation systématique de la climatisation"
+        ],
+        correctIndex: 0,
+        explanation: "Réduire ses besoins (sobriété, comme baisser le chauffage d'1 °C) et utiliser des équipements moins gourmands (efficacité) permet de diminuer la consommation d'énergie et les émissions associées.",
+        tip: "Baisse le chauffage d'1 °C dans les pièces de vie, couvre tes casseroles en cuisinant et éteins les lumières et appareils inutilisés."
+      },
+      {
+        theme: "Alimentation & Sols",
+        difficulty: "Empreinte carbone",
+        question: "Quel choix alimentaire a en moyenne l'empreinte carbone la plus faible à quantité de protéines équivalente ?",
+        options: [
+          "Les légumineuses (lentilles, pois chiches, haricots secs)",
+          "Le bœuf issu d'élevages intensifs lointains",
+          "Les produits importés par avion hors saison",
+          "Les plats industriels sur-emballés"
+        ],
+        correctIndex: 0,
+        explanation: "Les légumineuses nécessitent généralement moins de terres et émettent beaucoup moins de gaz à effet de serre que la viande rouge, tout en enrichissant parfois les sols en azote.",
+        tip: "Intègre davantage de légumineuses et de légumes de saison dans tes repas, et lutte contre le gaspillage alimentaire en adaptant les portions."
+      },
+      {
+        theme: "Glaces & Niveau marin",
+        difficulty: "Cryosphère",
+        question: "Quel phénomène contribue à l'élévation du niveau moyen des océans ?",
+        options: [
+          "La fonte des glaciers continentaux et des calottes polaires, ainsi que la dilatation thermique de l'eau",
+          "Uniquement la fonte de la banquise flottante",
+          "La formation de nouvelles îles volcaniques chaque année",
+          "L'absorption de la lumière par les nuages"
+        ],
+        correctIndex: 0,
+        explanation: "Lorsque l'eau se réchauffe, elle se dilate (dilatation thermique), et l'eau douce stockée sur les continents (glaciers, calottes du Groenland et de l'Antarctique) rejoint l'océan.",
+        tip: "Soutiens les initiatives locales de reforestation et de protection des zones humides et littorales, qui jouent un rôle tampon face aux aléas climatiques et abritent une grande biodiversité."
+      },
+      {
+        theme: "Économie circulaire",
+        difficulty: "Ressources naturelles",
+        question: "Pourquoi le réemploi et la réparation des objets sont-ils essentiels face aux limites planétaires ?",
+        options: [
+          "Parce qu'ils évitent l'extraction de nouvelles matières premières et les émissions liées à la fabrication",
+          "Parce qu'ils rendent les objets éternels sans aucun entretien",
+          "Parce qu'ils suppriment le besoin de recycler les métaux",
+          "Parce qu'ils augmentent le volume des déchets"
+        ],
+        correctIndex: 0,
+        explanation: "L'extraction minière et la fabrication (notamment des appareils électroniques) consomment beaucoup d'énergie, d'eau et de ressources non renouvelables.",
+        tip: "Avant d'acheter du neuf, demande-toi si tu peux emprunter, réparer ou acheter d'occasion, et donne une seconde vie à ce que tu n'utilises plus."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function initQRCode() {
+      const container = document.getElementById("qrcode");
+      container.innerHTML = "";
+      const targetUrl = window.location.href && window.location.href.startsWith("http")
+        ? window.location.href
+        : "https://climate.ec.europa.eu/climate-change/causes-climate-change_fr";
+
+      new QRCode(container, {
+        text: targetUrl,
+        width: 88,
+        height: 88,
+        colorDark: "#064e3b",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizData[currentIndex];
+      document.getElementById("question-counter").textContent = `Question ${currentIndex + 1} / ${quizData.length}`;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / quizData.length) * 100}%`;
+      document.getElementById("score-display").textContent = `${score} pt${score > 1 ? "s" : ""}`;
+
+      document.getElementById("theme-badge").textContent = item.theme;
+      document.getElementById("difficulty-badge").textContent = item.difficulty;
+      document.getElementById("question-text").textContent = item.question;
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      const letters = ["A", "B", "C", "D"];
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition flex items-center gap-3.5 font-medium text-slate-800 cursor-pointer";
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="text-sm md:text-base">${opt}</span>
+        `;
+        btn.onclick = () => selectOption(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function selectOption(selectedIdx, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const item = quizData[currentIndex];
+      const allButtons = document.querySelectorAll("#options-container button");
+      allButtons.forEach((b, idx) => {
+        b.disabled = true;
+        b.classList.remove("hover:border-emerald-400", "hover:bg-emerald-50/50", "cursor-pointer");
+        b.classList.add("cursor-default");
+
+        if (idx === item.correctIndex) {
+          b.classList.remove("border-slate-200");
+          b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-950");
+          b.querySelector("span").className = "w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0";
+        } else if (idx === selectedIdx) {
+          b.classList.remove("border-slate-200");
+          b.classList.add("border-rose-400", "bg-rose-50", "text-rose-950");
+          b.querySelector("span").className = "w-8 h-8 rounded-lg bg-rose-500 text-white font-bold text-sm flex items-center justify-center shrink-0";
+        } else {
+          b.classList.add("opacity-60");
+        }
+      });
+
+      const isCorrect = selectedIdx === item.correctIndex;
+      if (isCorrect) score += 1;
+      document.getElementById("score-display").textContent = `${score} pt${score > 1 ? "s" : ""}`;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.className = `mt-6 rounded-xl border p-5 transition-all ${
+        isCorrect ? "bg-emerald-50/70 border-emerald-200" : "bg-amber-50/80 border-amber-200"
+      }`;
+
+      document.getElementById("feedback-icon").textContent = isCorrect ? "✅" : "💡";
+      document.getElementById("feedback-title").textContent = isCorrect ? "Bien joué, bonne réponse !" : "Pas tout à fait, voici l'explication :";
+      document.getElementById("feedback-explanation").textContent = item.explanation;
+      document.getElementById("eco-tip").textContent = item.tip;
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === quizData.length - 1 ? "Voir mon bilan →" : "Question suivante →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizData.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quiz-card").classList.add("hidden");
+      document.getElementById("hud").classList.add("hidden");
+      const resultCard = document.getElementById("result-card");
+      resultCard.classList.remove("hidden");
+
+      document.getElementById("final-score-text").textContent = `Score final : ${score} / ${quizData.length}`;
+
+      let msg = "";
+      if (score >= 7) {
+        msg = "Super maîtrise ! Tu as déjà les bons réflexes scientifiques et écologiques pour agir au quotidien.";
+      } else if (score >= 4) {
+        msg = "Bon travail ! Tu connais déjà plusieurs enjeux majeurs du climat et de la biodiversité.";
+      } else {
+        msg = "C'est un bon début ! Chaque question est l'occasion de découvrir de nouveaux leviers pour protéger la planète.";
+      }
+      document.getElementById("final-message").textContent = msg;
+
+      const summaryList = document.getElementById("tips-summary");
+      summaryList.innerHTML = "";
+      quizData.forEach((q) => {
+        const li = document.createElement("li");
+        li.textContent = q.tip;
+        summaryList.appendChild(li);
+      });
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      document.getElementById("result-card").classList.add("hidden");
+      document.getElementById("quiz-card").classList.remove("hidden");
+      document.getElementById("hud").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    initQRCode();
+    renderQuestion();
+  </script>
+</body>
+</html>
